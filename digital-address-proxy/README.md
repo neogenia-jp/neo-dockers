@@ -9,6 +9,9 @@ javascriptの `AJAX` や `fetch` を使って、簡単に郵便番号やデジ�
 
 ```shell
 cd digital-address-proxy
+./build.sh
+
+# または手動でビルド
 docker build -f docker/Dockerfile -t neogenia/digital-address-proxy .
 ```
 
@@ -17,7 +20,7 @@ docker build -f docker/Dockerfile -t neogenia/digital-address-proxy .
 日本郵政の郵便番号・デジタルアドレス for BIZ のアカウントを取得してください。
 [郵便番号・デジタルアドレス for BIZ](https://guide-biz.da.pf.japanpost.jp/api/)
 
-システムリスト　→　新規登録　で、以下の情報を入力してください。
+システムリスト → 新規登録 で、以下の情報を入力してください。
 - システム名: 任意
 - URL: このプロキシAPIをホストするサーバーのURL
 - 利用システムの固定IPアドレス: **127.0.0.1**
@@ -45,10 +48,11 @@ docker build -f docker/Dockerfile -t neogenia/digital-address-proxy .
 ```yaml
 # docker-sompose.yml
 version: "3.3"
+
 services:
   digita_address_proxy:
     container_name: digital-address-proxy
-    image: neogenia/digital-address-proxy:20250710
+    image: neogenia/digital-address-proxy:20261203
     ports:
       - "80:80"
     volumes:
@@ -58,8 +62,11 @@ services:
         read_only: true
     environment:
       CREDENTIALS_FILE_PATH: /var/credentials.json
-      X_API_KEY               : 任意の文字列
+      X_API_KEY            : 任意の文字列
 ```
 
-`${CREDENTIALS_FILE_PATH}` は 事前準備で作成した`credentials.json` へのパスを、docker-compose.yml ファイルのあるディレクトリからの相対パスまたは絶対パスで指定してください。
-環境変数 `X_API_KEY` は任意の文字列で、固定のAPIキーとして利用します。クライアント側とAPIキーを合わせて設定してください。UUIDなどを設定してもよいでしょう。
+`${CREDENTIALS_FILE_PATH}` は 事前準備で作成した`credentials.json` へのパスを、
+docker-compose.yml ファイルのあるディレクトリからの相対パスまたは絶対パスで指定してください。
+環境変数 `X_API_KEY` は任意の文字列で、固定のAPIキーとして利用します。
+クライアント側とAPIキーを合わせて設定してください。UUIDなどを設定してもよいでしょう。
+
