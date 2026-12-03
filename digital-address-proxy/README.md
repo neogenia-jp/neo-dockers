@@ -1,9 +1,9 @@
-# 郵便番号・デジタルアドレス検索APIプロキシサーバ
+# 郵便番号・デジタルアドレス検索APIプロキシサーバー
 
 ## 概要
 
-日本郵政が提供する郵便番号検索APIと、デジタルアドレス検索APIをプロキシサーバとして提供します。
-javascriptの `AJAX` や `fetch` を使って、簡単に郵便番号やデジタルアドレスを検索できます。
+日本郵政が提供する郵便番号検索APIと、デジタルアドレス検索APIをプロキシサーバーとして提供します。
+JavaScriptの `AJAX` や `fetch` を使って、簡単に郵便番号やデジタルアドレスを検索できます。
 
 ## イメージ作成方法
 
@@ -12,7 +12,7 @@ cd digital-address-proxy
 ./build.sh
 
 # または手動でビルド
-docker build -f docker/Dockerfile -t neogenia/digital-address-proxy .
+docker build -t neogenia/digital-address-proxy ./docker/
 ```
 
 ## 事前準備
@@ -25,7 +25,7 @@ docker build -f docker/Dockerfile -t neogenia/digital-address-proxy .
 - URL: このプロキシAPIをホストするサーバーのURL
 - 利用システムの固定IPアドレス: **127.0.0.1**
 
-登録後に表示される｢クライアントID｣と｢クライアントシークレット｣を、`credentials.json` というファイルに記載してください。
+登録後に表示される「クライアントID」と「クライアントシークレット」を、`credentials.json` というファイルに記載してください。
 特にクライアントシークレットはこの画面でしか表示されないので、注意してください。
 `grant_type` は `client_credentials` のままでOKです。
 ```json
@@ -42,15 +42,15 @@ docker build -f docker/Dockerfile -t neogenia/digital-address-proxy .
 
 以下は docker-compose を使った起動方法です。
 
-`credentials.json` が（`docker-compose.yml` から見て） `./config/credentials.json` においてある場合、
+`credentials.json` が（`docker-compose.yml` から見て） `./config/credentials.json` に置いてある場合、
 以下のように bindマウントを記述してください。
 
 ```yaml
-# docker-sompose.yml
+# docker-compose.yml
 version: "3.3"
 
 services:
-  digita_address_proxy:
+  digital_address_proxy:
     container_name: digital-address-proxy
     image: neogenia/digital-address-proxy:20261203
     ports:
@@ -65,8 +65,8 @@ services:
       X_API_KEY            : 任意の文字列
 ```
 
-`${CREDENTIALS_FILE_PATH}` は 事前準備で作成した`credentials.json` へのパスを、
+`source` には、事前準備で作成した `credentials.json` へのパスを、
 docker-compose.yml ファイルのあるディレクトリからの相対パスまたは絶対パスで指定してください。
+環境変数 `CREDENTIALS_FILE_PATH` には、コンテナ内でのパス（`target` と同じ値）を指定してください。
 環境変数 `X_API_KEY` は任意の文字列で、固定のAPIキーとして利用します。
 クライアント側とAPIキーを合わせて設定してください。UUIDなどを設定してもよいでしょう。
-
