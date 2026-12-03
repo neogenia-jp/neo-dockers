@@ -5,15 +5,31 @@
 # Example:
 #   ./build.sh latest
 #
+set -eo pipefail
+
 SCRIPT_DIR=${SCRIPT_DIR:-$(cd $(dirname $0) && pwd)}
 
 TAG=${1:-`date "+%Y%m%d"`}
+
+# buildxを使えるか判定する
+ENABLE_BUILD_X=""
+if docker buildx version >/dev/null 2>&1; then
+  ENABLE_BUILD_X=true
+fi
 
 IMAGE_NAME=neogenia/$(basename $SCRIPT_DIR)
 NAME_TAG=$IMAGE_NAME:$TAG
 echo building image "$NAME_TAG" ...
 
-(cd $SCRIPT_DIR/docker; time docker build -t $NAME_TAG .) \
+if [[ -n "$ENABLE_BUILD_X" ]]; then
+  echo "Using buildx (multi-arch build)"
+  DOCKER_BUILD_COMMAND_BASE="docker buildx build --platform linux/amd64,linux/arm64"
+else
+  echo "Warning: buildx not found. Unable to multi-arch build"
+  DOCKER_BUILD_COMMAND_BASE="docker build"
+fi
+
+(cd $SCRIPT_DIR; time $DOCKER_BUILD_COMMAND_BASE -t $NAME_TAG --build-arg BUILD_OPTS=$2 ./docker/) \
 && cat <<GUIDE
 # build finished successfuly.
 # If you push image to DockerHub, use below command:
@@ -23,3 +39,4 @@ docker login
 docker push $NAME_TAG
 
 GUIDE
+

@@ -53,7 +53,6 @@ if (!isset($token)) {
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     $json = curl_exec($ch);
     $code = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    curl_close($ch);
 
     if ($code !== 200) {
         http_response_code($code);
@@ -69,6 +68,7 @@ header('Content-Type: application/json');
 $ch = curl_init("$API_BASE_URL/searchcode/$search_code");
 curl_setopt($ch, CURLOPT_USERAGENT, 'curl/' . curl_version()['version']);
 curl_setopt($ch, CURLOPT_HTTPHEADER, ["Authorization: Bearer $token"]);
-curl_exec($ch);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+$json = curl_exec($ch);
 http_response_code(curl_getinfo($ch, CURLINFO_RESPONSE_CODE));
-curl_close($ch);
+echo $json;
