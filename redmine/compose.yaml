@@ -43,9 +43,6 @@ services:
       - ./data/files:/usr/src/redmine/files
     expose:
       - "3000"
-    networks:
-      - default
-      - ezgate
     healthcheck:
       test: ["CMD", "ruby", "-rnet/http", "-e", "exit(Net::HTTP.get_response(URI('http://localhost:3000/robots.txt')).code == '200' ? 0 : 1)"]
       interval: 30s
@@ -57,7 +54,7 @@ volumes:
   db_data:
 
 networks:
-  # EzGate と同じ docker network に参加する (事前に作成済みの external network)
-  ezgate:
-    external: true
-    name: ${EZGATE_NETWORK:-ezgate}
+  # EzGate 側がこのネットワークに参加する (EzGate の compose で external: true, name: redmine_default を指定)。
+  # EzGate からは http://redmine:3000 で到達できる。
+  default:
+    name: redmine_default

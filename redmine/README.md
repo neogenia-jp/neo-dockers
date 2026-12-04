@@ -7,7 +7,7 @@ Redmine 7.0 + MariaDB の docker compose 構成。
 | redmine | 公式 `redmine:7.0.4` ベース。プラグインを組み込んだイメージを `Dockerfile` でビルド |
 | db | `mariadb:11.4` (utf8mb4 / `utf8mb4_general_ci`) |
 | メール | Amazon SES (SMTP) |
-| HTTPS | EzGate (社内リバースプロキシ) が終端。同じ docker network に参加する |
+| HTTPS | EzGate (社内リバースプロキシ) が終端。EzGate 側がこの構成の docker network (`redmine_default`) に参加する |
 
 ## プラグイン
 
@@ -38,14 +38,25 @@ git add plugins/redmine_estimate_timelog && git commit -m "chore: estimate_timel
 ```bash
 git submodule update --init redmine/plugins/redmine_estimate_timelog   # clone 直後に 1 回 (リポジトリのルートで)
 cp .env.example .env     # パスワード・SECRET_KEY_BASE・SES 認証情報を設定
-docker network ls        # EZGATE_NETWORK に指定する network が EzGate と同じものか確認
 docker compose up -d --build
 ```
 
-- `redmine` サービスは 3000 番を **EzGate の network にだけ公開**する (ホストには公開しない)。
-  EzGate の upstream は `http://redmine:3000`。
+- `redmine` サービスの 3000 番は、ホストには公開しない。EzGate 側が、この構成の docker network
+  `redmine_default` に参加して `http://redmine:3000` へプロキシする。
+  EzGate の compose 側の例:
+
+  ```yaml
+  services:
+    ezgate:
+      networks: [default, redmine]
+  networks:
+    redmine:
+      external: true
+      name: redmine_default
+  ```
+  (`docker compose up -d` で Redmine 側を先に起動して network を作っておく)
 - ローカル検証では `docker compose -f compose.yaml -f compose.local.yaml up -d` で `localhost:3000` に公開できる
-  (事前に `docker network create <EZGATE_NETWORK>` が必要)。
+。
   `scripts/*.sh` でも同じ構成を使うときは `COMPOSE_FILES="-f compose.yaml -f compose.local.yaml" scripts/import-dump.sh ...` と環境変数を付ける。
 - 起動時に `db:migrate` と `redmine:plugins:migrate` が自動実行される。
 
