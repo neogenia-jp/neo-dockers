@@ -26,3 +26,7 @@ UPDATE settings
    AND value LIKE '%ActionController::Parameters%'
    AND value LIKE '%show_account_menu: ''true''%'
    AND value NOT LIKE '%show_account_menu: ''false''%';
+
+-- 時間の表示形式: Redmine 5 以降の既定は「時:分」(minutes)。旧環境と同じ小数表示 (decimal) にする
+DELETE FROM settings WHERE name = 'timespan_format';
+INSERT INTO settings (name, value, updated_on) VALUES ('timespan_format', 'decimal', NOW());

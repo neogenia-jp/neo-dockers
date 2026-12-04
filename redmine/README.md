@@ -84,6 +84,7 @@ scripts/verify.sh        # 旧環境の集計値と一致することを確認
    - code_review のテーブル・設定を削除
    - Mercurial のリポジトリ・changesets を削除
    - `plugin_redmine_work_time` の設定を、新しい Rails で読める YAML に変換
+   - 時間の表示形式を旧環境と同じ小数表示 (`timespan_format = decimal`) に設定 (Redmine 7 の既定は「時:分」)
 3. 添付ファイルを `data/files/` に展開
 4. Redmine を起動 (4.1 → 7.0 の `db:migrate` が走る)
 
@@ -93,6 +94,15 @@ scripts/verify.sh        # 旧環境の集計値と一致することを確認
 2. 旧環境の Redmine を停止 (書き込みを止める)
 3. 手順 1 → 2 を最終データで再実行
 4. EzGate の向き先を新環境に切り替える。旧環境はしばらく残す
+
+### 旧環境との表示上の差異 (想定内)
+
+- 時間の表示形式は `timespan_format = decimal` で旧環境と同じ小数表示にしている。
+- work_time の月間集計の合計は、旧環境と **±0.01〜0.05h 程度ずれる**ことがある
+  (例: 2026-11 の前田の合計 旧 167.18 → 新 167.13)。
+  Redmine 6 以降は工数を分単位の有理数で保持し、work_time は「正確な合計を丸めて表示」する。
+  旧環境は「1件ごとに小数2桁へ丸めてから合計」していた。DB 上の工数の合計・件数は一致しており
+  (`scripts/verify.sh`)、estimate_timelog と標準の作業時間レポートは旧環境と完全に一致する。
 
 ## 運用
 
