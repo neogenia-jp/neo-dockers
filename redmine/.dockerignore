@@ -1,0 +1,10 @@
+.env
+.git
+plugins/*/.git
+data
+backup
+mnt
+resources
+*.sql.gz
+*.tgz
+baseline_*.txt

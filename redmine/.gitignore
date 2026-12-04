@@ -1,3 +1,10 @@
+.env
 mnt/
 !mnt/.keep
-
+data/*
+!data/.keep
+*.sql.gz
+*.tgz
+baseline_*.txt
+.DS_Store
+backup/

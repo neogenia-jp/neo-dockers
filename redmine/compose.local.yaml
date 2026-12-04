@@ -1,0 +1,6 @@
+# ローカル検証用: ホストの 3000 番に公開する
+#   docker compose -f compose.yaml -f compose.local.yaml up -d
+services:
+  redmine:
+    ports:
+      - "3000:3000"
