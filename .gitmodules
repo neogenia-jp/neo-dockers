@@ -1,3 +1,6 @@
 [submodule "remote-poi/RemotePOI"]
 	path = remote-poi/RemotePOI
 	url = git@github.com:neogenia-jp/RemotePOI.git
+[submodule "redmine/plugins/redmine_estimate_timelog"]
+	path = redmine/plugins/redmine_estimate_timelog
+	url = https://github.com/lobin-z0x50/redmine_estimate_timelog.git
