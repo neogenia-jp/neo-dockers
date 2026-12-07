@@ -1,59 +1,66 @@
 # Neogenia ラボサイト
 
-## Docker
+PHP 公式イメージ [`php:8.6-apache`](https://hub.docker.com/_/php) (Apache + PHP) で、`htdocs/` を配信する静的寄りのサイトです。
+独自のイメージはビルドせず、`docker-compose.yml` で `htdocs/` をコンテナにボリュームマウントして動かします。
 
-使い方
-
-```
-docker build -t neolab .
-docker run -d -p 8080:80 neolab
-```
-
-## BlueMix Container へのデプロイ手順
-
-予めコンテナをビルドしておく。
-`cf ic` プラグインをインストールしておくこと。
-`cf login` で使用するBlueMixアカウントでログインしておくこと。
-アカウントを切り替える場合は `cf logout` で一旦ログアウトすること。
+## 構成
 
 ```
-# CFログイン
-cf ic login
-
-# IBM Containers Plugin の名前空間の設定、初期化
-cf ic namespace set lobin002
-cf ic init
-
-# PUSHに先駆けてタグ付が必要
-docker tag <image_id> registry.ng.bluemix.net/lobin002/neolab
-
-# PUSH
-docker push registry.ng.bluemix.net/lobin002/neolab
-
-# コンテナ起動
-cf ic run -p 80:80 -d --name neolab registry.ng.bluemix.net/lobin002/neolab
-cf ic ps
-
-# ログ確認
-cf ic logs -f jenkins
-
-# パブリックIP割当
-cf ic ip list
-cf ic ip request # 新しいIPを要求する場合
-cf ic ip bind <ip_addr> <container_id>
-
+neolab/
+├── docker-compose.yml
+└── htdocs/            # ドキュメントルート (コンテナの /var/www/html に読み取り専用でマウント)
 ```
 
-コンテナを入れ替える
+## 起動方法
 
+このリポジトリを clone したサーバー上で、`neolab/` ディレクトリに移動して実行します。
+
+```shell
+cd neolab
+docker compose up -d
 ```
-# IP解放
-cf ic ip list
-cf ic ip unbind <ip_addr> <container_id>
 
-# コンテナを削除
-cf ic stop <container_id>
-cf ic rm <container_id>
+http://localhost:8080/ で確認できます。
 
-# コンテナ起動からやり直す。PUSHは先にしておいても良い。
+ホスト側のポートを変更する場合は、環境変数 `NEOLAB_PORT` を指定してください。
+(例: 本番で 80 番ポートを使う場合)
+
+```shell
+NEOLAB_PORT=80 docker compose up -d
+```
+
+毎回指定したくない場合は、`neolab/` 直下に `.env` ファイルを作成し、`NEOLAB_PORT=80` と書いておけば有効になります。
+
+## 運用
+
+### コンテンツを更新する
+
+`htdocs/` はコンテナにマウントされているため、ファイルを更新すればそのまま反映されます。
+イメージの再ビルドやコンテナの再起動は不要です。
+
+```shell
+git pull
+```
+
+### ベースイメージ (PHP / Apache) を更新する
+
+脆弱性対応などでベースイメージを更新するときは、最新のイメージを取得してコンテナを作り直します。
+
+```shell
+docker compose pull
+docker compose up -d
+```
+
+PHP のバージョンを変える場合は、`docker-compose.yml` の `image:` のタグを変更してください。
+
+### 停止・削除
+
+```shell
+docker compose down
+```
+
+### ログ確認
+
+```shell
+docker compose logs -f
 ```

@@ -1,0 +1,13 @@
+services:
+  neolab:
+    container_name: neolab
+    image: php:8.6-apache
+    ports:
+      # ホスト側のポートは環境変数 NEOLAB_PORT で変更可能 (デフォルト 8080)
+      - "${NEOLAB_PORT:-8080}:80"
+    volumes:
+      - type: bind
+        source: ./htdocs  # docker-compose.yml から見た相対パス
+        target: /var/www/html
+        read_only: true
+    restart: unless-stopped
