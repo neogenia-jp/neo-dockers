@@ -13,19 +13,19 @@ Redmine 7.0 + MariaDB の docker compose 構成。
 
 | プラグイン | 取得元 | 備考 |
 |---|---|---|
-| redmine_work_time | tkusukawa/redmine_work_time (コミット固定) | Redmine 6.0 / 6.1 / 7.0 の CI あり。バージョンは `Dockerfile` の `WORK_TIME_REF`。`patches/work_time-form-submit.patch` を適用 (更新ボタンを Enter で押せるようにし、二度押しと再読み込みによる多重登録を防ぐ。ボタンのポインターを指の形にする) |
+| redmine_work_time | [lobin-z0x50/redmine_work_time](https://github.com/lobin-z0x50/redmine_work_time) (git submodule: `plugins/redmine_work_time`) | upstream (tkusukawa) の main に、日報入力の修正を加えたもの (Enter で更新、二度押しと再読み込みによる多重登録の防止、ボタンのポインター) |
 | redmine_estimate_timelog | [lobin-z0x50/redmine_estimate_timelog](https://github.com/lobin-z0x50/redmine_estimate_timelog) (git submodule: `plugins/redmine_estimate_timelog`) | upstream (toritori0318) の 0.7.0 をベースに Redmine 7 対応した 0.8.0 |
 
 `redmine_code_review` と Mercurial 連携は廃止した (移行時に DB から削除)。
 
-### estimate_timelog (fork) の更新
+### プラグイン (fork) の更新
 
 プラグインは git submodule として管理する。修正するときは submodule 内でコミット・push し、
 このリポジトリ側で submodule のポインタ更新をコミットする。
 
 ```bash
 cd plugins/redmine_estimate_timelog
-# 修正 → git commit → git push origin master
+# 修正 → git commit → git push origin master (work_time のブランチは main)
 cd ../..
 git add plugins/redmine_estimate_timelog && git commit -m "chore: estimate_timelog を更新"
 ```
@@ -36,7 +36,7 @@ git add plugins/redmine_estimate_timelog && git commit -m "chore: estimate_timel
 ## セットアップ
 
 ```bash
-git submodule update --init redmine/plugins/redmine_estimate_timelog   # clone 直後に 1 回 (リポジトリのルートで)
+git submodule update --init redmine/plugins/*     # clone 直後に 1 回 (リポジトリのルートで)
 cp .env.example .env     # パスワード・SECRET_KEY_BASE・SES 認証情報を設定
 docker compose up -d --build
 ```

@@ -4,3 +4,6 @@
 [submodule "redmine/plugins/redmine_estimate_timelog"]
 	path = redmine/plugins/redmine_estimate_timelog
 	url = https://github.com/lobin-z0x50/redmine_estimate_timelog.git
+[submodule "redmine/plugins/redmine_work_time"]
+	path = redmine/plugins/redmine_work_time
+	url = https://github.com/lobin-z0x50/redmine_work_time.git
