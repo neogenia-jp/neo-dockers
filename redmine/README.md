@@ -13,7 +13,7 @@ Redmine 7.0 + MariaDB の docker compose 構成。
 
 | プラグイン | 取得元 | 備考 |
 |---|---|---|
-| redmine_work_time | tkusukawa/redmine_work_time (コミット固定) | Redmine 6.0 / 6.1 / 7.0 の CI あり。バージョンは `Dockerfile` の `WORK_TIME_REF` |
+| redmine_work_time | tkusukawa/redmine_work_time (コミット固定) | Redmine 6.0 / 6.1 / 7.0 の CI あり。バージョンは `Dockerfile` の `WORK_TIME_REF`。`patches/work_time-form-submit.patch` を適用 (更新ボタンを Enter で押せるようにし、二度押しと再読み込みによる多重登録を防ぐ。ボタンのポインターを指の形にする) |
 | redmine_estimate_timelog | [lobin-z0x50/redmine_estimate_timelog](https://github.com/lobin-z0x50/redmine_estimate_timelog) (git submodule: `plugins/redmine_estimate_timelog`) | upstream (toritori0318) の 0.7.0 をベースに Redmine 7 対応した 0.8.0 |
 
 `redmine_code_review` と Mercurial 連携は廃止した (移行時に DB から削除)。
